@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import { bcryptHash } from '@repo/rust-core';
 import {
   prisma,
   type Prisma,
@@ -643,7 +643,7 @@ export class RoleService {
         throw conflict;
       }
 
-      const passwordHash = await bcrypt.hash(input.password.trim(), 10);
+      const passwordHash = await bcryptHash(input.password.trim(), 10);
       const userType = this.inferUserType(targetRole.name, targetRole.hierarchyLevel);
 
       const created = await prisma.$transaction(async (tx) => {
@@ -769,7 +769,7 @@ export class RoleService {
         nextUserType = this.inferUserType(newRole.name, newRole.hierarchyLevel);
       }
 
-      const passwordHash = input.password ? await bcrypt.hash(input.password, 10) : undefined;
+      const passwordHash = input.password ? await bcryptHash(input.password, 10) : undefined;
       const shouldRevokeSessions =
         input.isActive === false || Boolean(passwordHash) || nextRoleId !== existing.roleId;
       const nextTelegramChatId = input.unlinkTelegram

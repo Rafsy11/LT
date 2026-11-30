@@ -1,0 +1,23 @@
+[package]
+name = "rust-ops"
+version = "0.1.0"
+edition = "2021"
+description = "Unified cross-platform pure-Rust operations CLI for FiberOps"
+
+[[bin]]
+name = "fiberops-ops"
+path = "src/main.rs"
+
+[dependencies]
+aes-gcm = "0.11"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4.6", features = ["derive"] }
+ctrlc = { version = "3.5", features = ["termination"] }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+hkdf = "0.13"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+tar = { version = "0.4", default-features = false }
+ureq = { version = "3.5", default-features = false }
+walkdir = "2.5"

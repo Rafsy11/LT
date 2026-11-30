@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["packages/rust-core", "apps/rust-ops"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+opt-level = 3

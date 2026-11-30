@@ -8,6 +8,8 @@ out
 .turbo
 dist
 build
+target/
+**/*.node
 
 .git
 .gitignore

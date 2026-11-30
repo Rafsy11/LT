@@ -9,6 +9,8 @@ out/
 dist/
 build/
 .turbo/
+target/
+packages/rust-core/*.node
 *.tsbuildinfo
 .prettiercache
 

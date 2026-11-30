@@ -15,7 +15,13 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "db:generate": "pnpm --filter @repo/database run db:generate",
     "db:push": "pnpm --filter @repo/database run db:push",
-    "db:seed": "pnpm --filter @repo/database run db:seed"
+    "db:seed": "pnpm --filter @repo/database run db:seed",
+    "ops:up": "cargo run --release --manifest-path apps/rust-ops/Cargo.toml -- up",
+    "ops:backup": "cargo run --release --manifest-path apps/rust-ops/Cargo.toml -- backup",
+    "ops:sync": "cargo run --release --manifest-path apps/rust-ops/Cargo.toml -- sync-web",
+    "ops:doctor": "cargo run --release --manifest-path apps/rust-ops/Cargo.toml -- doctor",
+    "rust:build": "pnpm --filter @repo/rust-core build",
+    "rust:test": "cargo test --workspace"
   },
   "devDependencies": {
     "turbo": "^2.4.4",

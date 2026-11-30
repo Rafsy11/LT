@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", "*.node", "binding.js", "binding.d.ts", "index.d.ts"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]

@@ -59,7 +59,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: 'standalone',
   transpilePackages: ['@repo/shared', '@repo/database'],
-  serverExternalPackages: ['exceljs', 'minio'],
+  serverExternalPackages: ['exceljs', 'minio', '@repo/rust-core'],
   images: {
     unoptimized: true,
     dangerouslyAllowSVG: false,
@@ -67,7 +67,7 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  webpack(config) {
+  webpack(config, { isServer }) {
     config.resolve = config.resolve || {};
     config.resolve.alias = {
       ...(config.resolve.alias || {}),
@@ -80,6 +80,25 @@ const nextConfig: NextConfig = {
       'expo-secure-store$': false,
       'expo-updates$': false,
     };
+    if (isServer) {
+      const rustCoreExternal = (
+        { request }: { request?: string },
+        callback: (err?: Error | null, result?: string) => void,
+      ) => {
+        if (request === '@repo/rust-core' || request?.startsWith('@repo/rust-core/')) {
+          callback(null, `commonjs ${request}`);
+          return;
+        }
+        callback();
+      };
+      if (Array.isArray(config.externals)) {
+        config.externals.unshift(rustCoreExternal);
+      } else if (config.externals) {
+        config.externals = [rustCoreExternal, config.externals];
+      } else {
+        config.externals = [rustCoreExternal];
+      }
+    }
     return config;
   },
   async headers() {

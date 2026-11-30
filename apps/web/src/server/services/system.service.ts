@@ -1,8 +1,6 @@
 import os from 'node:os';
 import fs from 'node:fs/promises';
-import zlib from 'node:zlib';
-import crypto from 'node:crypto';
-import { promisify } from 'node:util';
+import { encryptBackupFopsenc1 } from '@repo/rust-core';
 import { prisma, Prisma } from '@repo/database';
 import {
   SystemSettingsInput,
@@ -20,35 +18,8 @@ import {
   rethrowIfStrictDatabaseError,
 } from '../lib/live-data';
 
-const gzipAsync = promisify(zlib.gzip);
 const OTA_SETTINGS_CACHE_TTL_MS = 60_000;
 let otaSettingsCache: { value: SystemSettingsInput; expiresAt: number } | null = null;
-
-function deriveBackupEncryptionKey(): Buffer {
-  const explicit = process.env.BACKUP_ENCRYPTION_KEY || env.BACKUP_ENCRYPTION_KEY;
-  if (explicit && explicit.trim().length > 0) {
-    return crypto.createHash('sha256').update(explicit.trim(), 'utf8').digest();
-  }
-  const baseSecret = process.env.HMAC_ACTION_SECRET || env.HMAC_ACTION_SECRET;
-  return Buffer.from(
-    crypto.hkdfSync(
-      'sha256',
-      baseSecret,
-      'fiberops-backup-salt-v1',
-      'fiberops-aes-256-gcm-backup-v1',
-      32,
-    ),
-  );
-}
-
-function encryptBackupBuffer(plainCompressed: Buffer): Buffer {
-  const key = deriveBackupEncryptionKey();
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const encrypted = Buffer.concat([cipher.update(plainCompressed), cipher.final()]);
-  const authTag = cipher.getAuthTag();
-  return Buffer.concat([Buffer.from('FOPSENC1', 'ascii'), iv, authTag, encrypted]);
-}
 
 const SETTINGS_REDIS_KEY = 'fiberops:system:settings';
 const BACKUP_HISTORY_REDIS_KEY = 'fiberops:system:backups';
@@ -503,9 +474,11 @@ export class SystemService {
       }
     }
 
-    const compressedBuffer = await gzipAsync(Buffer.from(JSON.stringify(payloadData), 'utf-8'));
-    const encryptedBuffer = encryptBackupBuffer(compressedBuffer);
-    const sha256Checksum = crypto.createHash('sha256').update(encryptedBuffer).digest('hex');
+    const { encrypted: encryptedBuffer, sha256Hex: sha256Checksum } =
+      await encryptBackupFopsenc1(Buffer.from(JSON.stringify(payloadData), 'utf-8'), {
+        explicitKey: process.env.BACKUP_ENCRYPTION_KEY || env.BACKUP_ENCRYPTION_KEY,
+        hmacSecret: process.env.HMAC_ACTION_SECRET || env.HMAC_ACTION_SECRET,
+      });
     const sizeMb = Number(Math.max(0.01, encryptedBuffer.byteLength / (1024 * 1024)).toFixed(2));
 
     const uploadRes = await minioManager.putBackupObjectBuffer(

@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from 'jose';
-import bcrypt from 'bcryptjs';
+import { bcryptHash, bcryptVerify } from '@repo/rust-core';
 import crypto from 'crypto';
 import { prisma, isDatabaseAvailable, markDatabaseUnavailable } from '@repo/database';
 import { env } from '@/env';
@@ -237,14 +237,14 @@ export class AuthService {
    * Hashes password using bcrypt with standard salt rounds.
    */
   public static async hashPassword(password: string): Promise<string> {
-    return await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+    return await bcryptHash(password, BCRYPT_SALT_ROUNDS);
   }
 
   /**
    * Verifies plaintext password against stored hash.
    */
   public static async comparePassword(plain: string, hashed: string): Promise<boolean> {
-    return await bcrypt.compare(plain, hashed);
+    return await bcryptVerify(plain, hashed);
   }
 
   public static hashRefreshToken(refreshToken: string): string {

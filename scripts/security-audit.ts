@@ -433,7 +433,7 @@ async function runSecurityAudit() {
   }
 
   if (allPassed) {
-    console.log('\n>>> ALL 6 ENTERPRISE SECURITY & IDEMPOTENCY AUDITS PASSED 100% <<<\n');
+    console.log(`\n>>> ALL ${testResults.length} ENTERPRISE SECURITY & IDEMPOTENCY AUDITS PASSED 100% <<<\n`);
     process.exit(0);
   } else {
     console.error('\n>>> SECURITY AUDIT DETECTED FAILURES <<<\n');
